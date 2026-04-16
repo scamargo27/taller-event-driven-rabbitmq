@@ -1,0 +1,169 @@
+version: "3.9"
+
+services:
+  # ─────────────────────────────────────────
+  #  BROKER
+  # ─────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"      # AMQP
+      - "15672:15672"    # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - mq_net
+
+  # ─────────────────────────────────────────
+  #  CONSUMERS  (arrancan solos, escuchan)
+  # ─────────────────────────────────────────
+  consumer-python-1:
+    build: ./consumer-python-1
+    container_name: consumer-python-1
+    environment:
+      CONSUMER_ID: "consumer-python-1"
+      QUEUE_NAME: "queue.C"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  consumer-python-2:
+    build: ./consumer-python-2
+    container_name: consumer-python-2
+    environment:
+      CONSUMER_ID: "consumer-python-2"
+      QUEUE_NAME: "queue.D"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  consumer-node:
+    build: ./consumer-node
+    container_name: consumer-node
+    environment:
+      CONSUMER_ID: "consumer-node"
+      QUEUE_NAME: "queue.A"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  consumer-go:
+    build: ./consumer-go
+    container_name: consumer-go
+    environment:
+      CONSUMER_ID: "consumer-go"
+      QUEUE_NAME: "queue.B"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────
+  #  PRODUCERS  (se invocan manualmente)
+  # ─────────────────────────────────────────
+  producer-python-1:
+    build: ./producer-python-1
+    container_name: producer-python-1
+    environment:
+      PRODUCER_ID: "producer-python-1"
+      TARGET_QUEUE: "queue.A"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]  # mantiene el contenedor vivo
+
+  producer-python-2:
+    build: ./producer-python-2
+    container_name: producer-python-2
+    environment:
+      PRODUCER_ID: "producer-python-2"
+      TARGET_QUEUE: "queue.B"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+
+  producer-node:
+    build: ./producer-node
+    container_name: producer-node
+    environment:
+      PRODUCER_ID: "producer-node"
+      TARGET_QUEUE: "queue.C"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+
+  producer-go:
+    build: ./producer-go
+    container_name: producer-go
+    environment:
+      PRODUCER_ID: "producer-go"
+      TARGET_QUEUE: "queue.D"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+
+networks:
+  mq_net:
+    driver: bridge
