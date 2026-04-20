@@ -1,15 +1,27 @@
 const amqp = require("amqplib");
 
 const CONSUMER_ID = process.env.CONSUMER_ID  || "consumer-node";
-const QUEUE_NAME  = process.env.QUEUE_NAME   || "queue.node";
+const QUEUE_NAME  = process.env.QUEUE_NAME   || "queue.A";
 const HOST        = process.env.RABBITMQ_HOST || "rabbitmq";
 const USER        = process.env.RABBITMQ_USER || "admin";
 const PASS        = process.env.RABBITMQ_PASS || "admin123";
 
 const URL = `amqp://${USER}:${PASS}@${HOST}`;
 
+async function connect() {
+  while (true) {
+    try {
+      const conn = await amqp.connect(URL);
+      return conn;
+    } catch {
+      console.log(`[${CONSUMER_ID}] RabbitMQ no disponible, reintentando en 3s...`);
+      await new Promise(r => setTimeout(r, 3000));
+    }
+  }
+}
+
 async function main() {
-  const conn = await amqp.connect(URL);
+  const conn = await connect();
   const ch   = await conn.createChannel();
   await ch.assertQueue(QUEUE_NAME, { durable: true });
   ch.prefetch(1);

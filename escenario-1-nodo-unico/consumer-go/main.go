@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -24,45 +25,40 @@ type Message struct {
 	Timestamp string `json:"timestamp"`
 }
 
+func connect(url, consumerID string) *amqp.Connection {
+	for {
+		conn, err := amqp.Dial(url)
+		if err == nil {
+			return conn
+		}
+		fmt.Printf("[%s] RabbitMQ no disponible, reintentando en 3s...\n", consumerID)
+		time.Sleep(3 * time.Second)
+	}
+}
+
 func main() {
 	consumerID := env("CONSUMER_ID",  "consumer-go")
-	queueName  := env("QUEUE_NAME",   "queue.go")
+	queueName  := env("QUEUE_NAME",   "queue.B")
 	host       := env("RABBITMQ_HOST","rabbitmq")
 	user       := env("RABBITMQ_USER","admin")
 	pass       := env("RABBITMQ_PASS","admin123")
 
-	url := fmt.Sprintf("amqp://%s:%s@%s:5672/", user, pass, host)
-
-	conn, err := amqp.Dial(url)
-	if err != nil {
-		panic(fmt.Sprintf("Error conectando: %v", err))
-	}
+	url  := fmt.Sprintf("amqp://%s:%s@%s:5672/", user, pass, host)
+	conn := connect(url, consumerID)
 	defer conn.Close()
 
 	ch, err := conn.Channel()
-	if err != nil {
-		panic(fmt.Sprintf("Error abriendo canal: %v", err))
-	}
+	if err != nil { panic(err) }
 	defer ch.Close()
 
-	_, err = ch.QueueDeclare(queueName, true, false, false, false, nil)
-	if err != nil {
-		panic(fmt.Sprintf("Error declarando cola: %v", err))
-	}
-
-	err = ch.Qos(1, 0, false)
-	if err != nil {
-		panic(fmt.Sprintf("Error configurando QoS: %v", err))
-	}
+	ch.QueueDeclare(queueName, true, false, false, false, nil)
+	ch.Qos(1, 0, false)
 
 	msgs, err := ch.Consume(queueName, "", false, false, false, false, nil)
-	if err != nil {
-		panic(fmt.Sprintf("Error registrando consumidor: %v", err))
-	}
+	if err != nil { panic(err) }
 
 	fmt.Printf("[%s] Escuchando cola: %s  — esperando mensajes...\n\n", consumerID, queueName)
 
-	// Capturar señal para cierre limpio
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 

@@ -9,8 +9,8 @@ services:
     container_name: rabbitmq
     hostname: rabbitmq
     ports:
-      - "5672:5672"      # AMQP
-      - "15672:15672"    # Management UI
+      - "5672:5672"
+      - "15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: admin
       RABBITMQ_DEFAULT_PASS: admin123
@@ -23,7 +23,7 @@ services:
       - mq_net
 
   # ─────────────────────────────────────────
-  #  CONSUMERS  (arrancan solos, escuchan)
+  #  CONSUMERS
   # ─────────────────────────────────────────
   consumer-python-1:
     build: ./consumer-python-1
@@ -90,7 +90,7 @@ services:
     restart: unless-stopped
 
   # ─────────────────────────────────────────
-  #  PRODUCERS  (se invocan manualmente)
+  #  PRODUCERS
   # ─────────────────────────────────────────
   producer-python-1:
     build: ./producer-python-1
@@ -108,7 +108,7 @@ services:
       - mq_net
     stdin_open: true
     tty: true
-    command: ["tail", "-f", "/dev/null"]  # mantiene el contenedor vivo
+    command: ["tail", "-f", "/dev/null"]
 
   producer-python-2:
     build: ./producer-python-2

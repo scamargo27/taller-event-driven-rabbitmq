@@ -1,0 +1,118 @@
+version: "3.9"
+
+services:
+  consumer-python-1:
+    build: ./consumer-python-1
+    container_name: consumer-python-1
+    environment:
+      CONSUMER_ID: "consumer-python-1"
+      QUEUE_NAME: "queue.C"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  consumer-python-2:
+    build: ./consumer-python-2
+    container_name: consumer-python-2
+    environment:
+      CONSUMER_ID: "consumer-python-2"
+      QUEUE_NAME: "queue.D"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  consumer-node:
+    build: ./consumer-node
+    container_name: consumer-node
+    environment:
+      CONSUMER_ID: "consumer-node"
+      QUEUE_NAME: "queue.A"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  consumer-go:
+    build: ./consumer-go
+    container_name: consumer-go
+    environment:
+      CONSUMER_ID: "consumer-go"
+      QUEUE_NAME: "queue.B"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    restart: unless-stopped
+
+  producer-python-1:
+    build: ./producer-python-1
+    container_name: producer-python-1
+    environment:
+      PRODUCER_ID: "producer-python-1"
+      TARGET_QUEUE: "queue.A"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+
+  producer-python-2:
+    build: ./producer-python-2
+    container_name: producer-python-2
+    environment:
+      PRODUCER_ID: "producer-python-2"
+      TARGET_QUEUE: "queue.B"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+
+  producer-node:
+    build: ./producer-node
+    container_name: producer-node
+    environment:
+      PRODUCER_ID: "producer-node"
+      TARGET_QUEUE: "queue.C"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+
+  producer-go:
+    build: ./producer-go
+    container_name: producer-go
+    environment:
+      PRODUCER_ID: "producer-go"
+      TARGET_QUEUE: "queue.D"
+      RABBITMQ_HOST: 192.168.10.22
+      RABBITMQ_USER: admin
+      RABBITMQ_PASS: admin123
+    networks:
+      - mq_net
+    stdin_open: true
+    tty: true
+    command: ["tail", "-f", "/dev/null"]
+
+networks:
+  mq_net:
+    driver: bridge

@@ -4,7 +4,7 @@ import json
 import time
 
 CONSUMER_ID = os.environ.get("CONSUMER_ID",  "consumer-python-1")
-QUEUE_NAME  = os.environ.get("QUEUE_NAME",   "queue.python1")
+QUEUE_NAME  = os.environ.get("QUEUE_NAME",   "queue.C")
 HOST        = os.environ.get("RABBITMQ_HOST", "rabbitmq")
 USER        = os.environ.get("RABBITMQ_USER", "admin")
 PASS        = os.environ.get("RABBITMQ_PASS", "admin123")
